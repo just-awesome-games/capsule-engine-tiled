@@ -235,5 +235,6 @@ internal static class TileLayers
         return transform;
     }
 
-    private static JsonArray Ints(int[] values) => [.. values.Select(static value => JsonValue.Create(value))];
+    // One node over the whole array, which writes each value straight to the JSON.
+    private static JsonValue Ints(int[] values) => JsonValue.Create(values, TiledJson.Default.Int32Array)!;
 }

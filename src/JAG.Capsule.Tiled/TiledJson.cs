@@ -11,6 +11,8 @@ namespace JAG.Capsule.Tiled;
 [JsonSerializable(typeof(TiledTileset))]
 [JsonSerializable(typeof(TiledProperty[]))]
 [JsonSerializable(typeof(TiledProject))]
+[JsonSerializable(typeof(JsonObject))]
+[JsonSerializable(typeof(int[]))]
 internal sealed partial class TiledJson : JsonSerializerContext
 {
     // Tiled 1.9 writes a tile's and an object's Class as "class". Tiled 1.10 writes it as "type", and a
@@ -42,7 +44,7 @@ internal sealed partial class TiledJson : JsonSerializerContext
         list.Deserialize(Default.TiledPropertyArray) ?? [];
 
     internal static JsonElement? ToElement(JsonObject members) =>
-        members.Count == 0 ? null : System.Text.Json.JsonElement.Parse(members.ToJsonString());
+        members.Count == 0 ? null : JsonSerializer.SerializeToElement(members, Default.JsonObject);
 }
 
 internal sealed class TiledMap
