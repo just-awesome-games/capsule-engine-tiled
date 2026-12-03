@@ -23,15 +23,24 @@ internal static class TileLayers
         TiledImporter.Within($"tile layer '{layer.Name}'", () =>
         {
             TiledProperties properties = new(layer.Properties);
+            bool collider = properties.TakeBool("collider") is true;
+            if (collider && layer.Offset != Vector2.Zero)
+            {
+                throw new FormatException(string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"the layer's Offset is ({layer.OffsetX}, {layer.OffsetY}), but a collider layer's tiles are where they collide; move its tiles with Map > Offset Map and set the Offset to 0, 0."));
+            }
+
+            // Tiled draws a layer's Offset after its parallax, as the engine draws a ScrollOffset.
             EntitySpawn spawn = new(Vector2.Zero)
             {
                 Name = TiledImporter.NameOf(layer.Name),
                 ZIndex = properties.TakeInt("zIndex"),
                 ScrollFactor = layer.ScrollFactor,
+                ScrollOffset = layer.Offset == Vector2.Zero ? null : layer.Offset,
                 Tint = TintOf(layer),
                 Unlit = properties.TakeBool("unlit"),
             };
-            bool collider = properties.TakeBool("collider") is true;
             if (layer.Width != map.Width || layer.Height != map.Height)
             {
                 throw new FormatException(
@@ -39,11 +48,6 @@ internal static class TileLayers
             }
 
             (Tileset? painted, int[] tiles, int[]? transforms, JsonArray? palette) = Convert(Decode(layer), tilesets);
-            if (layer.Offset != Vector2.Zero)
-            {
-                (tiles, transforms) = Shifted(tiles, transforms, layer, map.TileWidth);
-            }
-
             JsonObject members = new() { ["tileSize"] = map.TileWidth, ["width"] = map.Width, ["height"] = map.Height };
             if (!layer.Visible)
             {
@@ -77,8 +81,14 @@ internal static class TileLayers
             // Capsule writes these only when the layer paints or turns a tile, and a property never stands in for them.
             properties.AddToEntry(members, scope, "texture", "columns", "transforms");
 
-            return TiledImporter.Checked(new SceneDocumentEntry(string.IsNullOrWhiteSpace(layer.Class) ? "tile-map" : layer.Class, spawn, TiledJson.ToElement(members)));
+            return TiledImporter.Checked(new SceneDocumentEntry(string.IsNullOrWhiteSpace(layer.Class) ? "tile-map" : layer.Class, spawn, TiledJson.ToElement(members))
+            {
+                Id = IdOf(layer, map),
+            });
         });
+
+    // Tiled numbers every object below the map's next object id, so a layer's id counted on from there never meets one.
+    internal static int IdOf(TiledLayer layer, TiledMap map) => map.NextObjectId + layer.Id;
 
     // Tiled multiplies the Tint Color into each tile, its alpha included, then fades the layer by its Opacity. A tile
     // map's tiles never overlap, and its tint draws the layer the same way.
@@ -171,47 +181,6 @@ internal static class TileLayers
         }
 
         return painted is null ? (null, tiles, transforms, null) : (painted, tiles, transforms, (JsonArray)painted.Palette.DeepClone());
-    }
-
-    // A tile map sits at the world origin, so a layer's Offset moves its tiles instead, which is what Tiled previews.
-    private static (int[] Tiles, int[]? Transforms) Shifted(int[] tiles, int[]? transforms, TiledLayer layer, int tileSize)
-    {
-        if (layer.OffsetX % tileSize != 0 || layer.OffsetY % tileSize != 0)
-        {
-            throw new FormatException(string.Create(
-                CultureInfo.InvariantCulture,
-                $"the layer's Offset is ({layer.OffsetX}, {layer.OffsetY}), which is not a whole number of {tileSize}-pixel tiles, and a tile map's tiles sit on the map's grid; snap the offset to whole tiles."));
-        }
-
-        int dx = (int)(layer.OffsetX / tileSize);
-        int dy = (int)(layer.OffsetY / tileSize);
-        int[] movedTiles = new int[tiles.Length];
-        int[]? movedTransforms = transforms is null ? null : new int[tiles.Length];
-        for (int index = 0; index < tiles.Length; index++)
-        {
-            if (tiles[index] == 0)
-            {
-                continue;
-            }
-
-            (int y, int x) = Math.DivRem(index, layer.Width);
-            int toX = x + dx;
-            int toY = y + dy;
-            if (toX < 0 || toX >= layer.Width || toY < 0 || toY >= layer.Height)
-            {
-                throw new FormatException(
-                    $"the layer's Offset moves the tile at ({x}, {y}) to ({toX}, {toY}), off the {layer.Width}x{layer.Height} map; move the tile, or the offset, so every tile stays on the map.");
-            }
-
-            int to = toY * layer.Width + toX;
-            movedTiles[to] = tiles[index];
-            if (movedTransforms is not null)
-            {
-                movedTransforms[to] = transforms![index];
-            }
-        }
-
-        return (movedTiles, movedTransforms);
     }
 
     private static TileTransform TransformOf(uint gid)

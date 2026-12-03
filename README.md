@@ -43,7 +43,7 @@ Maps and tilesets are saved with Tiled 1.10 or later. Maps are orthogonal, finit
 | Map `camera` string property | `camera` object `type`, the `Camera` subclass key |
 | Map Parallax Origin | `camera` object `scrollCenter`, negated, when the origin is not 0, 0 or any layer has a Parallax Factor other than 1, 1 |
 | Map custom property | the scene member of its name, such as `ambient` |
-| Tile layer | a `tile-map` entry |
+| Tile layer | a `tile-map` entry whose `id` is the map's next object id plus the layer's ID, above every object's |
 | Tile layer Class | entry `type`, the `TileMap` subclass key |
 | Tile layer Name, when not blank | entry `name`, the tile map's `Name` |
 | Tile layer custom property | the tile map member of its name |
@@ -71,7 +71,7 @@ Maps and tilesets are saved with Tiled 1.10 or later. Maps are orthogonal, finit
 | `unlit` bool property on a tile layer, object layer or object | entry `unlit`; an object's overrides its layer's |
 | `collider` bool property on a tile layer | tile map `collider`; a layer without it only draws |
 | Tile layer or object layer Parallax Factor other than 1, 1 | entry `scrollFactor` on the tile map or on each of the layer's objects |
-| Tile layer Offset, in whole tiles | tile map `tiles` and `transforms` moved by it, each painted tile staying on the map |
+| Tile layer Offset other than 0, 0 | entry `scrollOffset`, `[x, y]`, drawn after the Parallax Factor as Tiled draws it; a layer with `collider` true fails the import |
 
 Custom properties take these value forms. A property named after a key the importer writes itself, or on a layer or object after a key the scene document keeps for an entry such as `name`, fails the import.
 
@@ -81,6 +81,7 @@ Custom properties take these value forms. A property named after a key the impor
 | file | its path under `Assets/`, as `"Textures/Hazard.png"`; a `.tmj` or `.scene.json` file is the scene's key, its path with no extension; an unset file is left out |
 | color | `"#rrggbb"`, or `"#rrggbbaa"` when not opaque; an unset color is left out |
 | object | the referenced object's id; an unset reference is left out |
+| `Layer` class value | the id of the tile layer its `name` names, the reference an object property cannot make; an unset name, a name no layer has, a layer other than a tile layer and a name two layers share and a value on a tileset's tile fail the import |
 | enum stored as a string | the value as written, as `"iceCave"` or `"spikes,fire"` |
 | class value setting exactly `x` and `y` | `[x, y]` |
 | class value setting exactly `left`, `top`, `right` and `bottom` | `[left, top, right, bottom]` |
@@ -93,7 +94,7 @@ A scene previews in Tiled as it plays when the Tiled view is centred where the g
 
 ## Property types
 
-A new Tiled project starts as a copy of `capsule.tiled-project`, from the root of the package, placed at the root of `Assets/`. It adds two classes, `Vector2` and `Rect`, the property types for members of those types. A layer's `zIndex`, `unlit` and `collider` are plain custom properties, and a game's own layer class may declare them as members. An existing project imports the same types from `capsule-property-types.json` through Project > Import Types. A map saves a class value's members with no types, so a game with classes of its own names its project, and every map imports again when the project changes:
+A new Tiled project starts as a copy of `capsule.tiled-project`, from the root of the package, placed at the root of `Assets/`. It adds three classes: `Vector2` and `Rect`, the property types for members of those types, and `Layer`, a reference to a tile layer by name. A layer's `zIndex`, `unlit` and `collider` are plain custom properties, and a game's own layer class may declare them as members. An existing project imports the same types from `capsule-property-types.json` through Project > Import Types. A map saves a class value's members with no types, so a game with classes of its own names its project, and every map imports again when the project changes:
 
 ```csharp
 .AddImporter(new TiledImporter { Project = "Scenes/game.tiled-project" })

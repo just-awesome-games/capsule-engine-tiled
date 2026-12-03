@@ -7,6 +7,23 @@
   ],
   "propertyTypes": [
     {
+      "id": 5,
+      "name": "Layer",
+      "type": "class",
+      "color": "#ff6f8fd5",
+      "drawFill": true,
+      "useAs": [
+        "property"
+      ],
+      "members": [
+        {
+          "name": "name",
+          "type": "string",
+          "value": ""
+        }
+      ]
+    },
+    {
       "id": 3,
       "name": "Rect",
       "type": "class",

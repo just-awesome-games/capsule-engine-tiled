@@ -56,6 +56,7 @@ internal sealed class TiledMap
     public int Height { get; set; }
     public int TileWidth { get; set; }
     public int TileHeight { get; set; }
+    public int NextObjectId { get; set; }
     public string? BackgroundColor { get; set; }
     public double ParallaxOriginX { get; set; }
     public double ParallaxOriginY { get; set; }
@@ -66,6 +67,7 @@ internal sealed class TiledMap
 
 internal sealed class TiledLayer
 {
+    public int Id { get; set; }
     public string? Type { get; set; }
     public string? Class { get; set; }
     public string? Name { get; set; }

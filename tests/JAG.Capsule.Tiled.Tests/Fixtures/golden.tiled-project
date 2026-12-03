@@ -45,6 +45,12 @@
           "value": {}
         },
         {
+          "name": "layer",
+          "type": "class",
+          "propertyType": "Layer",
+          "value": {}
+        },
+        {
           "name": "offset",
           "type": "class",
           "propertyType": "Vector2",
@@ -91,6 +97,23 @@
           "name": "y",
           "type": "float",
           "value": 0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Layer",
+      "type": "class",
+      "color": "#ff6f8fd5",
+      "drawFill": true,
+      "useAs": [
+        "property"
+      ],
+      "members": [
+        {
+          "name": "name",
+          "type": "string",
+          "value": ""
         }
       ]
     }

@@ -15,7 +15,7 @@ public sealed class PropertyTypesTests
     [Fact]
     public void TheShippedClassesCarryTheMembersTheImporterReads()
     {
-        Assert.Equal(["Rect", "Vector2"], Types().Select(static type => Name(type!)).Order(StringComparer.Ordinal));
+        Assert.Equal(["Layer", "Rect", "Vector2"], Types().Select(static type => Name(type!)).Order(StringComparer.Ordinal));
         foreach ((string name, string[] members) in new[] { ("Vector2", new[] { "x", "y" }), ("Rect", ["bottom", "left", "right", "top"]) })
         {
             JsonNode type = TypeNamed(name);
@@ -23,6 +23,10 @@ public sealed class PropertyTypesTests
             Assert.Equal(members, Members(type).Select(Name).Order(StringComparer.Ordinal));
             Assert.All(Members(type), static member => Assert.Equal("float", member["type"]!.GetValue<string>()));
         }
+
+        JsonNode layer = TypeNamed("Layer");
+        Assert.Equal(["property"], UseAs(layer));
+        Assert.Equal(["name:string"], Members(layer).Select(static member => $"{Name(member)}:{member["type"]!.GetValue<string>()}"));
     }
 
     private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", name);

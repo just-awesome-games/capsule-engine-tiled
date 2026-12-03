@@ -21,7 +21,7 @@ public sealed class TiledImporter : IAssetImporter
 
     /// <summary>
     /// The Tiled project below the asset root, as <c>Scenes/game.tiled-project</c>, whose classes give a class value's
-    /// members their types. Null reads only class values setting x and y, or left, top, right and bottom.
+    /// members their types. Null reads only <c>Layer</c> values and class values setting x and y, or left, top, right and bottom.
     /// </summary>
     public string? Project { get; init; }
 
@@ -37,7 +37,11 @@ public sealed class TiledImporter : IAssetImporter
         TiledClass[]? classes = Project is { } project
             ? Within($"project '{project}'", () => TiledJson.Read<TiledProject>(context.ReadAllText(Path.Combine(context.AssetRoot, project))).PropertyTypes)
             : null;
-        PropertyScope scope = new(Path.GetDirectoryName(Path.GetFullPath(context.SourcePath))!, context.AssetRoot, classes);
+        PropertyScope scope = new(
+            Path.GetDirectoryName(Path.GetFullPath(context.SourcePath))!,
+            context.AssetRoot,
+            classes,
+            map.Layers.ToLookup(static layer => layer.Name ?? string.Empty, layer => layer.Type == "tilelayer" ? TileLayers.IdOf(layer, map) : (int?)null));
         Tileset[] tilesets = Tilesets.Load(map, context, scope);
         List<SceneDocumentEntry> entries = [];
         foreach (TiledLayer layer in map.Layers)

@@ -37,8 +37,8 @@
          "height":3,
          "id":2,
          "name":"backdrop",
-         "offsetx":16,
-         "offsety":32,
+         "offsetx":8,
+         "offsety":-4,
          "opacity":0.5,
          "parallaxx":0.5,
          "properties":[
@@ -293,6 +293,10 @@
                                 {
                                  "depth":2
                                 },
+                             "layer":
+                                {
+                                 "name":"walls"
+                                },
                              "offset":
                                 {
                                  "x":1,
@@ -313,6 +317,49 @@
                  "visible":true,
                  "width":0,
                  "x":8,
+                 "y":8
+                },
+                {
+                 "height":0,
+                 "id":9,
+                 "name":"",
+                 "point":true,
+                 "properties":[
+                        {
+                         "name":"drives",
+                         "propertytype":"Layer",
+                         "type":"class",
+                         "value":
+                            {
+                             "name":"backdrop"
+                            }
+                        },
+                        {
+                         "name":"layers",
+                         "type":"list",
+                         "value":[
+                                {
+                                 "propertytype":"Layer",
+                                 "type":"class",
+                                 "value":
+                                    {
+                                     "name":"terrain"
+                                    }
+                                },
+                                {
+                                 "propertytype":"Layer",
+                                 "type":"class",
+                                 "value":
+                                    {
+                                     "name":"collision"
+                                    }
+                                }]
+                        }],
+                 "rotation":0,
+                 "type":"trigger",
+                 "visible":true,
+                 "width":0,
+                 "x":24,
                  "y":8
                 }],
          "offsetx":2,
@@ -385,7 +432,7 @@
          "y":0
         }],
  "nextlayerid":8,
- "nextobjectid":8,
+ "nextobjectid":10,
  "orientation":"orthogonal",
  "parallaxoriginx":-128,
  "parallaxoriginy":-112,

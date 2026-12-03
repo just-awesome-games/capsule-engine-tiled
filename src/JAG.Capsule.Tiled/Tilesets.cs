@@ -33,7 +33,7 @@ internal static class Tilesets
                 : (entry, scope.Directory);
             tileset.FirstGid = entry.FirstGid;
             string name = tileset.Name ?? Path.GetFileNameWithoutExtension(entry.Source) ?? "?";
-            tilesets.Add(TiledImporter.Within($"tileset '{name}'", () => Resolve(tileset, name, map.TileWidth, scope with { Directory = directory })));
+            tilesets.Add(TiledImporter.Within($"tileset '{name}'", () => Resolve(tileset, name, map.TileWidth, scope with { Directory = directory, Layers = null })));
         }
 
         return [.. tilesets.OrderBy(static tileset => tileset.FirstGid)];

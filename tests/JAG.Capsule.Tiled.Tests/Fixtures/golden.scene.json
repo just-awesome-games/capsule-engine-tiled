@@ -16,6 +16,7 @@
   "outdoors": false,
   "entities": [
     {
+      "id": 11,
       "name": "terrain",
       "type": "tile-map",
       "zIndex": -10,
@@ -171,11 +172,16 @@
       "collider": true
     },
     {
+      "id": 12,
       "name": "backdrop",
       "type": "gated-tile-map",
       "scrollFactor": [
         0.5,
         1
+      ],
+      "scrollOffset": [
+        8,
+        -4
       ],
       "tint": "#ff800040",
       "tileSize": 16,
@@ -197,36 +203,37 @@
         }
       ],
       "tiles": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
         1,
         2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0
       ],
       "transforms": [
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
         1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0
       ],
       "gate": "boss-cleared"
     },
     {
+      "id": 13,
       "name": "empty",
       "type": "tile-map",
       "tileSize": 16,
@@ -414,6 +421,7 @@
         "inner": {
           "depth": 2
         },
+        "layer": 16,
         "offset": [
           1,
           2
@@ -427,6 +435,24 @@
       }
     },
     {
+      "id": 9,
+      "type": "trigger",
+      "x": 26,
+      "y": 4,
+      "zIndex": 3,
+      "scrollFactor": [
+        0.25,
+        0.75
+      ],
+      "unlit": true,
+      "drives": 12,
+      "layers": [
+        11,
+        15
+      ]
+    },
+    {
+      "id": 15,
       "name": "collision",
       "type": "tile-map",
       "tileSize": 16,
@@ -553,6 +579,7 @@
       "collider": true
     },
     {
+      "id": 16,
       "name": "walls",
       "type": "tile-map",
       "tileSize": 16,
@@ -652,6 +679,7 @@
       ]
     },
     {
+      "id": 17,
       "name": "barrier",
       "type": "tile-map",
       "tileSize": 16,

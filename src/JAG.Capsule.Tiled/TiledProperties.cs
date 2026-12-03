@@ -5,9 +5,10 @@ using Capsule.Scenes;
 
 namespace JAG.Capsule.Tiled;
 
-// What a property's value resolves against: the directory of the file holding it, the asset root, and the Tiled
-// project's classes, or null when the game names no project.
-internal sealed record PropertyScope(string Directory, string AssetRoot, TiledClass[]? Classes);
+// What a property's value resolves against: the directory of the file holding it, the asset root, the Tiled
+// project's classes, or null when the game names no project, and the map's layers by name, each a tile layer's entry
+// id or null for any other layer. A tileset serves many maps, so its scope has no layers.
+internal sealed record PropertyScope(string Directory, string AssetRoot, TiledClass[]? Classes, ILookup<string, int?>? Layers);
 
 internal sealed class TiledProperties(TiledProperty[]? properties)
 {
@@ -116,6 +117,7 @@ internal sealed class TiledProperties(TiledProperty[]? properties)
             "color" => string.IsNullOrEmpty(text) ? null : Color(text),
             "object" when value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int id) && id >= 0 => id == 0 ? null : id,
             "object" => throw new FormatException($"'{value}' is not an object id; pick the object again in Tiled."),
+            "class" when property.PropertyType == "Layer" => LayerId(value, scope),
             "class" => ClassValue(value, property.PropertyType ?? "class", scope),
             "list" => ListValue(value, scope),
             { } other => throw new FormatException(
@@ -139,6 +141,31 @@ internal sealed class TiledProperties(TiledProperty[]? properties)
         }
 
         return list;
+    }
+
+    // Tiled's object property names only objects, so a class value naming a tile layer stands in for one.
+    private static int LayerId(JsonElement value, PropertyScope scope)
+    {
+        string? name = value.ValueKind == JsonValueKind.Object && value.TryGetProperty("name", out JsonElement member) && member.ValueKind == JsonValueKind.String
+            ? member.GetString()
+            : null;
+        if (string.IsNullOrEmpty(name))
+        {
+            throw new FormatException("the Layer names no layer; pick the layer again in Tiled.");
+        }
+
+        if (scope.Layers is null)
+        {
+            throw new FormatException($"the Layer names '{name}', and a tileset serves many maps; set the reference on the map's layer or object instead.");
+        }
+
+        return scope.Layers[name].ToArray() switch
+        {
+            [] => throw new FormatException($"the Layer names '{name}', which no layer of the map is named; pick the layer again in Tiled."),
+            [{ } id] => id,
+            [null] => throw new FormatException($"the Layer names '{name}', which is not a tile layer; pick a tile layer, or name an object with an object property."),
+            { Length: var count } => throw new FormatException($"the Layer names '{name}', which {count} layers of the map are named; rename one of the layers in Tiled."),
+        };
     }
 
     private static string AssetKeyOf(string file, PropertyScope scope)
